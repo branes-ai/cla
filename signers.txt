@@ -1,6 +1,7 @@
 # Branes.AI CLA: accounts covered by a signed agreement or onboarding agreement.
 # Each line is scrypt(GitHub account ID); see .github/scripts/signers-lib.js on main.
 # Generated automatically. Do not edit.
+22102fa52b6a2325259625d73662a2e4837dcaee116af36e763f0214d4236d89
 2eb6df6c30903f789b591514015848e7d1a18dd28944d96a229eeb7c382e72cb
 44d48317ea411b91743b9409ef122aed751b80511f34c51c71b92d5dc59afb60
 45ebb7870277fc71f9c4e57a3270075647fb449cb1ab2f2770494e278dea5ea9
