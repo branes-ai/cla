@@ -1,11 +1,17 @@
-# Branes.AI CLA check: reusable workflow, called by .github/workflows/cla.yml in every
-# Branes.AI code repository. One signature covers all repositories, as with Google's CLA.
+# Branes.AI CLA check, phase 1 (reusable): called by .github/workflows/cla.yml in every
+# Branes.AI code repository (template: callers/cla.yml). One signature covers all
+# repositories, as with Google's CLA.
 #
 # Uses no secrets. It reads the public, scrambled signer list (signers.txt on branch
 # "signers" of this repository) and never checks out pull request code.
-#   pull_request_target: checks every commit author; if anyone is not covered, comments
-#                        with a personal signing link and fails the check.
+#   pull_request:          checks every commit author with a read-only token; if anyone is
+#                          not covered, explains on the run page and fails. Advisory only: a
+#                          fork can edit the calling workflow in its own pull request.
 #   issue_comment "recheck": re-runs the check for that pull request.
+# Phase 2 (cla-report.yml, on workflow_run) comments and sets the "Branes.AI CLA" commit
+# status from trusted code; require that status, not this job.
+# pull_request_target is no longer used: GitHub blocks it in public repositories by default
+# since December 2026.
 # Signatures are recorded centrally (cla-form.yml), which also re-runs failed checks.
 
 name: CLA check (reusable)
@@ -18,9 +24,9 @@ on:
         required: false
 
 permissions:
-  actions: write
+  actions: write # "recheck" re-runs; read-only on pull_request from forks, which is enough
   contents: read
-  pull-requests: write
+  pull-requests: read
 
 jobs:
   cla:
@@ -46,7 +52,7 @@ jobs:
             await rerunForPr(github, context.repo.owner, context.repo.repo, i.number, core);
 
       - name: Get the signer list
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_target'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: branes-ai/cla
@@ -57,7 +63,7 @@ jobs:
           persist-credentials: false
 
       - name: Check commit authors
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_target'
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |

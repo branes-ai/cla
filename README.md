@@ -18,3 +18,20 @@ The PDFs are fillable: open them in any PDF reader, type into the shaded fields,
 See [CONTRIBUTING.md](https://github.com/branes-ai/cla/blob/main/CONTRIBUTING.md) for step-by-step instructions.
 
 Agreement texts are versioned. If a text changes, it gets a new version and a new signature store, and contributors are asked to accept the new version.
+
+## Adding the check to a repository
+
+Copy both files from [`callers/`](callers) into the repository's `.github/workflows/`:
+
+| File | Event | What it does |
+| --- | --- | --- |
+| `cla.yml` (name `CLA`) | `pull_request`, `issue_comment` | Phase 1: checks the commit authors with a read-only token and explains the result on the run page. Comment `recheck` on a pull request to run it again. |
+| `cla-report.yml` | `workflow_run` of `CLA` | Phase 2: recomputes the result with trusted code from `main` of this repository, comments on the pull request and sets the **`Branes.AI CLA`** commit status. |
+
+To make the agreement a merge requirement, require the `Branes.AI CLA` status in the branch rule, not the `CLA` job: a pull request from a fork can edit its own copy of `cla.yml`, but not `cla-report.yml`, which always runs from the default branch.
+
+Neither workflow uses `pull_request_target`, which GitHub blocks in public repositories by default since December 2026, and neither checks out or runs pull request code.
+
+**Migrating from the single-file check:** replace `.github/workflows/cla.yml` with `callers/cla.yml`, add `callers/cla-report.yml`, and merge both to the default branch. The phase 2 report starts working once `cla-report.yml` is on the default branch.
+
+Tests for the scripts: `node --test .github/scripts/test/*.test.js` (Node 20 or later, no dependencies).

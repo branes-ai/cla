@@ -6,11 +6,16 @@
 
 const WORKFLOW_PATH = ".github/workflows/cla.yml";
 
+// Phase 1 runs on pull_request; older callers used pull_request_target, which GitHub
+// now blocks in public repositories by default. Re-running phase 1 also re-runs the
+// phase 2 report (cla-report.yml), which sets the commit status.
+const EVENTS = new Set(["pull_request", "pull_request_target"]);
+
 async function latestClaRun(github, owner, repo, sha) {
   const { data } = await github.rest.actions.listWorkflowRunsForRepo(
-    { owner, repo, head_sha: sha, event: "pull_request_target", per_page: 50 });
+    { owner, repo, head_sha: sha, per_page: 50 });
   return data.workflow_runs
-    .filter((r) => r.path && r.path.split("@")[0] === WORKFLOW_PATH)
+    .filter((r) => EVENTS.has(r.event) && r.path && r.path.split("@")[0] === WORKFLOW_PATH)
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
 }
 
@@ -44,4 +49,4 @@ async function rerunAllFailed(github, org, core) {
   return n;
 }
 
-module.exports = { rerunForPr, rerunAllFailed };
+module.exports = { rerunForPr, rerunAllFailed, latestClaRun };

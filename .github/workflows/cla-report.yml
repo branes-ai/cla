@@ -1,0 +1,50 @@
+# Branes.AI CLA check, phase 2 (reusable): called by .github/workflows/cla-report.yml in
+# every Branes.AI code repository (template: callers/cla-report.yml), on workflow_run
+# after phase 1 ("CLA") completes for a pull request.
+#
+# workflow_run always runs the default branch's workflow with the base repository's
+# token, and this job runs only scripts from main of branes-ai/cla, never pull request
+# code. It ignores phase 1's result (a fork can change phase 1), recomputes it from the
+# GitHub API and the public signer list, comments on the pull request and sets the
+# "Branes.AI CLA" commit status. That status is what a branch rule should require.
+# Uses no secrets.
+
+name: CLA report (reusable)
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the report scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: branes-ai/cla
+          ref: main
+          path: cla
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Get the signer list
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: branes-ai/cla
+          ref: signers
+          path: signers
+          sparse-checkout: signers.txt
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Comment and set the status
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        with:
+          script: |
+            const report = require(`${process.env.GITHUB_WORKSPACE}/cla/.github/scripts/report-pr.js`);
+            await report({ github, context, core, signersFile: `${process.env.GITHUB_WORKSPACE}/signers/signers.txt` });

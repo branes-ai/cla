@@ -1,0 +1,19 @@
+# Branes.AI CLA check, phase 1. Copy to .github/workflows/cla.yml in every Branes.AI code
+# repository, together with callers/cla-report.yml. Keep the name "CLA": cla-report.yml
+# triggers on it.
+name: CLA
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  actions: write
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    uses: branes-ai/cla/.github/workflows/cla.yml@main
