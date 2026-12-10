@@ -113,6 +113,15 @@ test("a success never creates a comment on a pull request that had none", async 
   assert.equal(calls.created.length, 0);
 });
 
+test("phase 2 sets the status even if the comment call fails", async () => {
+  const { github, calls } = mockGithub({ commits: [commit(SIGNED)], pulls: { 7: pr(7, "abc") } });
+  github.rest.issues.listComments = () => { throw new Error("502"); };
+  const { core } = mockCore();
+  const run = { event: "pull_request", head_sha: "abc", head_branch: "b", pull_requests: [{ number: 7 }] };
+  await assert.rejects(report({ github, core, signersFile, context: { repo, payload: { workflow_run: run } } }));
+  assert.equal(calls.statuses[0].state, "success");
+});
+
 test("re-runs find phase 1 on pull_request and on legacy pull_request_target", async () => {
   const runs = [
     { id: 1, event: "pull_request_target", path: ".github/workflows/cla.yml", created_at: "2026-11-01T00:00:00Z" },

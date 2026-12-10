@@ -30,7 +30,6 @@ module.exports = async ({ github, context, core, signersFile }) => {
   if (!pr) return core.info(`No open pull request has head ${run.head_sha}; nothing to report.`);
 
   const result = await evaluate(github, context.repo, pr.number, signersFile);
-  await upsertComment(github, context.repo, pr.number, commentBody(result, pr.html_url), !result.ok);
   const description = result.ok ? "All commit authors are covered" : failureText(result);
   await github.rest.repos.createCommitStatus({
     ...context.repo,
@@ -40,6 +39,8 @@ module.exports = async ({ github, context, core, signersFile }) => {
     description: description.length > 140 ? description.slice(0, 137) + "..." : description,
     target_url: result.ok ? pr.html_url : SIGN,
   });
+  // After the status: a failed comment call must not leave a stale status behind.
+  await upsertComment(github, context.repo, pr.number, commentBody(result, pr.html_url), !result.ok);
   await writeSummary(core, result, pr.html_url);
   if (result.ok) return core.info(`#${pr.number}: all commit authors are covered.`);
   core.info(`#${pr.number}: ${failureText(result)}.`); // phase 1 already failed; the status blocks the merge

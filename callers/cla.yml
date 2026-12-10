@@ -1,3 +1,5 @@
+# Install only once .github/workflows/cla-report.yml exists on main of branes-ai/cla: the
+# reusable workflows this calls must already run on pull_request and workflow_run.
 # Branes.AI CLA check, phase 1. Copy to .github/workflows/cla.yml in every Branes.AI code
 # repository, together with callers/cla-report.yml. Keep the name "CLA": cla-report.yml
 # triggers on it.

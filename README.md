@@ -32,6 +32,6 @@ To make the agreement a merge requirement, require the `Branes.AI CLA` status in
 
 Neither workflow uses `pull_request_target`, which GitHub blocks in public repositories by default since December 2026, and neither checks out or runs pull request code.
 
-**Migrating from the single-file check:** replace `.github/workflows/cla.yml` with `callers/cla.yml`, add `callers/cla-report.yml`, and merge both to the default branch. The phase 2 report starts working once `cla-report.yml` is on the default branch.
+**Migrating from the single-file check:** once the two-phase version is on `main` here (the callers use `@main`), replace `.github/workflows/cla.yml` with `callers/cla.yml`, add `callers/cla-report.yml`, and merge both to the default branch. The phase 2 report starts working once `cla-report.yml` is on the default branch.
 
 Tests for the scripts: `node --test .github/scripts/test/*.test.js` (Node 20 or later, no dependencies).
